@@ -8,7 +8,7 @@
 name = "ice"
 version = "0.1.0"
 description = "冰块质感的播放卡片，配漫天飘落的雪花与悬挂冰棱"
-author = "akarinliu"
+author = "AkarinLiu"
 
 # 可选字段：
 screenshot = "screenshot.jpg"   # 主题列表中的预览图，放在主题根目录
