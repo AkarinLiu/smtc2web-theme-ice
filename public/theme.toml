@@ -1,0 +1,17 @@
+# smtc2web 主题清单
+#
+# smtc2web 通过本文件识别、展示与安装主题：
+# - 项目里放在 public/theme.toml，构建后位于主题产物根目录；
+# - 必须包含 [smtc2web.theme] 配置节（缺少会被判定为无效主题）；
+# - name / version / author 用于在主题列表里展示。
+[smtc2web.theme]
+name = "ice"
+version = "0.1.0"
+description = "冰块质感的播放卡片，配漫天飘落的雪花与悬挂冰棱"
+author = "akarinliu"
+
+# 可选字段：
+screenshot = "screenshot.jpg"   # 主题列表中的预览图，放在主题根目录
+# icon       = "icon.png"
+# repository = "https://github.com/<user>/<repo>.git"
+tags = ["ice", "snow", "vue"]

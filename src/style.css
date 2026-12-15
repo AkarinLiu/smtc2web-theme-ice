@@ -1,0 +1,435 @@
+/*
+ * smtc2web 主题 · iced
+ *
+ * 冰块质感 + 飘雪。主题作为 OBS 浏览器源里的浮层显示：
+ * - 页面背景保持透明，冰的感觉全部由卡片自身的渐变、高光与描边完成；
+ * - 去掉滚动条与边距，让元素贴合浏览器源尺寸。
+ */
+
+:root {
+  /* smtc2web 会把用户选择的字体写进 --smtc-font-family */
+  --smtc-font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --smtc-text: #f2fbff;
+  --smtc-muted: rgba(224, 243, 255, 0.78);
+  --smtc-radius: 22px;
+
+  /* 冰的主题色 */
+  --ice-accent: #7cc8ff;
+  --ice-glow: rgba(126, 205, 255, 0.45);
+  --ice-edge: rgba(255, 255, 255, 0.6);
+  --ice-ink: rgba(8, 34, 66, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 让 hidden 属性优先于 .cover img { display: block } 这类规则。 */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--smtc-font-family);
+  color: var(--smtc-text);
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  /* 列宽锁定为视口宽度，卡片 min(860px, 100%) 才有稳定的百分比基准 */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 24px;
+}
+
+/* 注意：body 网格的直接子元素是 #app，必须先让它撑满列宽，
+   否则 #app 会按内容 max-content 收缩，卡片百分比宽度全部失效 */
+#app {
+  width: 100%;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  display: grid;
+  /* 同 body：列宽确定后，卡片的 100% 才有基准，不会被跑马灯截断的固有宽度缩塌 */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* 冰块卡片                                                            */
+/* ------------------------------------------------------------------ */
+
+.ice-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: min(860px, 100%);
+  padding: 24px 28px;
+  border-radius: var(--smtc-radius);
+  border: 1px solid var(--ice-edge);
+  /* 四层叠加：两团边缘结霜 + 斜向冰面反光 + 深蓝冰底 */
+  background:
+    radial-gradient(130px 95px at 6% 0%, rgba(255, 255, 255, 0.5), transparent 70%),
+    radial-gradient(150px 100px at 100% 100%, rgba(255, 255, 255, 0.32), transparent 72%),
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.05) 30%,
+      rgba(186, 228, 255, 0.12) 55%,
+      rgba(120, 190, 245, 0.22) 100%
+    ),
+    linear-gradient(180deg, rgba(96, 170, 235, 0.52), rgba(20, 74, 128, 0.62));
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -18px 30px rgba(233, 249, 255, 0.22),
+    inset 0 0 46px rgba(180, 230, 255, 0.28),
+    0 22px 48px rgba(6, 26, 52, 0.45),
+    0 0 26px var(--ice-glow);
+  text-shadow: 0 1px 2px var(--ice-ink);
+}
+
+/* 缓慢扫过的冰川反光 */
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.32) 30%,
+    rgba(255, 255, 255, 0.04) 38%,
+    transparent 46%,
+    transparent 62%,
+    rgba(255, 255, 255, 0.16) 72%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  animation: sheen-slide 9s linear infinite;
+}
+
+@keyframes sheen-slide {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+/* 冰裂纹：几条从边缘生长的细白线 */
+.cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.38;
+}
+
+.cracks path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 顶上的积雪 */
+.snow-cap {
+  position: absolute;
+  top: -8px;
+  left: 16px;
+  right: 16px;
+  height: 15px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff, #e6f4ff);
+  box-shadow:
+    0 2px 6px rgba(190, 230, 255, 0.5),
+    inset 0 -5px 7px rgba(170, 214, 248, 0.7);
+  filter: blur(0.5px);
+}
+
+/* 两团雪堆下半截埋进雪层，连成一整片而不是两只耳朵 */
+.snow-cap::before,
+.snow-cap::after {
+  content: "";
+  position: absolute;
+  border-radius: 50% 50% 42% 42%;
+  background: #ffffff;
+  filter: blur(0.5px);
+}
+
+.snow-cap::before {
+  top: -5px;
+  left: 8%;
+  width: 44%;
+  height: 12px;
+}
+
+.snow-cap::after {
+  top: -4px;
+  right: 9%;
+  width: 34%;
+  height: 11px;
+}
+
+/* 底部冰棱 */
+.icicles {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -16px;
+  width: calc(100% - 20px);
+  height: 18px;
+  pointer-events: none;
+  opacity: 0.9;
+  filter: blur(0.4px) drop-shadow(0 4px 7px rgba(90, 170, 235, 0.3));
+}
+
+/* ------------------------------------------------------------------ */
+/* 封面：封在冰块里的唱片                                               */
+/* ------------------------------------------------------------------ */
+
+.cover {
+  position: relative;
+  flex: 0 0 auto;
+  width: 128px;
+  height: 128px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.25), rgba(84, 156, 216, 0.4));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 14px rgba(210, 240, 255, 0.35),
+    0 10px 22px rgba(8, 32, 64, 0.35);
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 覆在封面上的薄霜：两团雾白 + 一道斜向玻璃光 */
+.cover-frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 12% -10%, rgba(255, 255, 255, 0.5), transparent 55%),
+    radial-gradient(90% 70% at 110% 110%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.26) 50%, transparent 58%);
+}
+
+.cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  color: #eaf7ff;
+  text-shadow: 0 0 14px rgba(150, 215, 255, 0.9);
+  animation: flake-drift 5s ease-in-out infinite;
+}
+
+@keyframes flake-drift {
+  50% {
+    transform: translateY(-6px) rotate(8deg);
+  }
+}
+
+/* 播放时封面像含着一口冷气一样轻轻呼吸 */
+.is-playing .cover {
+  animation: cover-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes cover-breathe {
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 0 14px rgba(210, 240, 255, 0.35),
+      0 10px 22px rgba(8, 32, 64, 0.35),
+      0 0 26px var(--ice-glow);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 信息区                                                              */
+/* ------------------------------------------------------------------ */
+
+.info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--smtc-muted);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+}
+
+.is-playing .status-dot {
+  background: var(--ice-accent);
+  box-shadow: 0 0 8px var(--ice-glow);
+  animation: dot-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes dot-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  /* 溢出滚动由 MarqueeText 处理，这里只需保证单行 */
+  white-space: nowrap;
+}
+
+.artist {
+  margin: 0;
+  color: var(--smtc-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* 进度条：冰面轨道 + 雪花游标                                          */
+/* ------------------------------------------------------------------ */
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--smtc-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(240, 250, 255, 0.22);
+  box-shadow:
+    inset 0 1px 3px rgba(8, 32, 64, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.bar {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #eafaff, #8fd0ff 45%, #5db4ff);
+  box-shadow:
+    0 0 10px rgba(126, 205, 255, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: width 0.25s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 播放时冰面上有一道流动的反光 */
+.is-playing .bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.75) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -52%);
+  font-size: 15px;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(126, 205, 255, 0.95);
+  pointer-events: none;
+  transition: left 0.25s ease;
+}
+
+.is-playing .marker {
+  animation: twinkle 2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    filter: brightness(1.35) drop-shadow(0 0 6px rgba(200, 240, 255, 0.9));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 状态与自适应                                                        */
+/* ------------------------------------------------------------------ */
+
+/* 没有媒体时：更冷的雾面，等一炉新雪 */
+.is-idle .ice-card {
+  filter: saturate(0.82) brightness(1.04);
+}
+
+.is-idle .sheen {
+  animation-play-state: paused;
+}
+
+@media (max-width: 520px) {
+  .ice-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+    padding: 28px 22px 26px;
+  }
+
+  .status {
+    justify-content: center;
+  }
+}
