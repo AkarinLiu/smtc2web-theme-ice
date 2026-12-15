@@ -1,0 +1,14 @@
+name: wd-test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: non-existent working-directory
+        working-directory: dist
+        run: pwd && ls -la
+      - name: build then check dir was created
+        run: ls dist 2>&1 || echo "dist still missing after failed/skipped step"
