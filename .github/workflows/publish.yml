@@ -1,0 +1,18 @@
+name: Publish theme
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      id-token: write
+    uses: smtc2web/theme-upload/.github/workflows/publish.yml@v1
+    with:
+      # 主题产物目录：仓库根目录没有 theme.toml，构建后产物（含 theme.toml）在 dist/
+      source-dir: dist
+      # 流水线会在 source-dir 中执行本命令，因此先 cd .. 回到仓库根目录再构建
+      build-command: cd .. && npm install && npm run build
+      strict-version: true

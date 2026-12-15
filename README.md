@@ -23,10 +23,21 @@ bun run smtc2web:dev
 ## 构建与发布
 
 ```bash
+bun install
 bun run build   # 产物在 dist/，根目录含 theme.toml
 ```
 
-把 `dist/` 的内容作为主题仓库根目录发布即可，smtc2web 通过 `theme.toml` 的 `[smtc2web.theme]` 节识别主题。
+发布走 [smtc2web/theme-upload](https://github.com/smtc2web/theme-upload) 流水线（见 `.github/workflows/publish.yml`）：
+
+1. 更新 `public/theme.toml` 的 `version`；
+2. 打 tag 并推送，流水线会自动构建 `dist/`、打包并通过 OIDC 发布到 [主题商店](https://themes.smtc2web.org)，无需配置任何 secret：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+注意 tag（去掉 `v`）必须与 `theme.toml` 的 `version` 一致；`dist/` 仅保留 `.gitkeep` 占位，构建产物不入库。
 
 ## 数据来源
 

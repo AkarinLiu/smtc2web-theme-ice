@@ -13,5 +13,5 @@ author = "AkarinLiu"
 # 可选字段：
 screenshot = "screenshot.jpg"   # 主题列表中的预览图，放在主题根目录
 # icon       = "icon.png"
-# repository = "https://github.com/<user>/<repo>.git"
+repository = "https://github.com/AkarinLiu/smtc2web-theme-ice.git"
 tags = ["ice", "snow", "vue"]

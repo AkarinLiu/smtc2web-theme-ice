@@ -1,0 +1,2 @@
+# 保留本目录：发布流水线（smtc2web/theme-upload）在 dist 中执行构建与打包，
+# 要求 CI checkout 后该目录已存在。构建产物本身不入库。
