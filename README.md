@@ -1,4 +1,4 @@
-# iced · smtc2web 主题
+# ice · smtc2web 主题
 
 一块会飘雪的冰。为 [smtc2web](https://github.com/Sunbase/smtc2web) 设计的播放信息浮层主题：
 
